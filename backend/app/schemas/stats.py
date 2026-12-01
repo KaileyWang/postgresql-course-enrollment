@@ -27,3 +27,24 @@ class EnrollmentPoint(BaseModel):
 
 class EnrollmentSeries(BaseModel):
     points: list[EnrollmentPoint]
+
+
+class AuditEvent(BaseModel):
+    id: int
+    actor_id: int
+    section_id: int
+    action: str
+    created_at: datetime
+
+
+class Discrepancy(BaseModel):
+    section_id: int
+    capacity: int
+    enrolled_count: int
+    actual: int
+    drift: int
+
+
+class AuditSummary(BaseModel):
+    discrepancies: list[Discrepancy]
+    activity: list[AuditEvent]

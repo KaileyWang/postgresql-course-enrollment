@@ -22,7 +22,7 @@ def test_reserved_routes_and_responses_in_snapshot():
         "/admin/courses", "/admin/courses/{id}", "/admin/sections", "/admin/sections/{id}",
         "/admin/sections/{id}/roster", "/admin/sections/{id}/roster.csv",
         "/admin/selection/open", "/admin/selection/close",
-        "/stats/overview", "/stats/hot-courses", "/stats/enrollment-series",
+        "/stats/overview", "/stats/hot-courses", "/stats/enrollment-series", "/stats/audit",
         "/dev/selection/open", "/dev/selection/close", "/dev/strategy/{name}", "/dev/ping",
     }
     assert "security" not in paths["/api/v1/auth/login"]["post"]
@@ -37,7 +37,7 @@ def test_reserved_routes_and_responses_in_snapshot():
     actual_paths = create_app().openapi()["paths"]
     assert "/api/v1/sections" in actual_paths
     assert "/api/v1/enrollments" not in actual_paths
-    assert "/api/v1/stats/overview" not in actual_paths
+    assert "/api/v1/stats/overview" in actual_paths
 
 
 def test_authentication_cors_and_connection_errors():
