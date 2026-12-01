@@ -9,7 +9,7 @@ from app.core.config import Settings
 from app.core.errors import error_responses, register_error_handlers
 from app.core.redis import RateLimiter
 from app.db.session import create_database
-from app.routers import admin, auth, me, sections
+from app.routers import admin, auth, me, sections, stats
 
 API_PREFIX = "/api/v1"
 
@@ -55,6 +55,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         (sections.router, (401,)),
         (me.router, (401, 403)),
         (admin.router, (401, 403)),
+        (stats.router, (401, 403)),
     ):
         app.include_router(router, prefix=API_PREFIX, responses=error_responses(*statuses))
 

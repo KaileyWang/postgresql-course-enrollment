@@ -99,6 +99,64 @@
         "title": "AdminSection",
         "type": "object"
       },
+      "AuditEvent": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "actor_id": {
+            "title": "Actor Id",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "section_id": {
+            "title": "Section Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "actor_id",
+          "section_id",
+          "action",
+          "created_at"
+        ],
+        "title": "AuditEvent",
+        "type": "object"
+      },
+      "AuditSummary": {
+        "properties": {
+          "activity": {
+            "items": {
+              "$ref": "#/components/schemas/AuditEvent"
+            },
+            "title": "Activity",
+            "type": "array"
+          },
+          "discrepancies": {
+            "items": {
+              "$ref": "#/components/schemas/Discrepancy"
+            },
+            "title": "Discrepancies",
+            "type": "array"
+          }
+        },
+        "required": [
+          "discrepancies",
+          "activity"
+        ],
+        "title": "AuditSummary",
+        "type": "object"
+      },
       "Course": {
         "properties": {
           "code": {
@@ -200,6 +258,39 @@
           }
         },
         "title": "CoursePatch",
+        "type": "object"
+      },
+      "Discrepancy": {
+        "properties": {
+          "actual": {
+            "title": "Actual",
+            "type": "integer"
+          },
+          "capacity": {
+            "title": "Capacity",
+            "type": "integer"
+          },
+          "drift": {
+            "title": "Drift",
+            "type": "integer"
+          },
+          "enrolled_count": {
+            "title": "Enrolled Count",
+            "type": "integer"
+          },
+          "section_id": {
+            "title": "Section Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "section_id",
+          "capacity",
+          "enrolled_count",
+          "actual",
+          "drift"
+        ],
+        "title": "Discrepancy",
         "type": "object"
       },
       "EnrolledSection": {
@@ -3638,6 +3729,82 @@
         ]
       }
     },
+    "/api/v1/stats/audit": {
+      "get": {
+        "operationId": "stats_audit_api_v1_stats_audit_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_ERROR"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "UNAUTHORIZED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "INTERNAL_ERROR"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "DB_UNAVAILABLE"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stats Audit",
+        "tags": [
+          "stats"
+        ]
+      }
+    },
     "/api/v1/stats/enrollment-series": {
       "get": {
         "operationId": "enrollment_series_api_v1_stats_enrollment_series_get",
@@ -3659,6 +3826,7 @@
             "required": false,
             "schema": {
               "default": 6,
+              "maximum": 168,
               "minimum": 1,
               "title": "Hours",
               "type": "integer"

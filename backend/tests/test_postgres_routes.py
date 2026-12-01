@@ -293,3 +293,36 @@ def test_section_cache_uses_five_seconds_and_all_query_parameters(client):
             assert variant.json()["total"] != 99
     finally:
         client.portal.call(redis.aclose)
+
+
+def test_admin_statistics(client):
+    student = authorize(client)
+    assert_error(client.get("stats/overview", headers=student), 403, "FORBIDDEN")
+
+    admin = authorize(client, "admin")
+    overview = client.get("stats/overview", headers=admin)
+    assert overview.status_code == 200, overview.text
+    assert overview.json() == {
+        "total_enrollments": 2,
+        "open_sections": 1,
+        "avg_utilization": 0.5,
+        "waitlist_total": 2,
+        "selection_open": False,
+    }
+
+    hot = client.get("stats/hot-courses", params={"limit": 1}, headers=admin)
+    assert hot.status_code == 200, hot.text
+    assert hot.json() == {"items": [{"course_name": "操作系统", "picks": 2}]}
+
+    series = client.get(
+        "stats/enrollment-series", params={"term": "2026-FALL", "hours": 1}, headers=admin,
+    )
+    assert series.status_code == 200, series.text
+    points = series.json()["points"]
+    assert len(points) in (12, 13)
+    assert sum(point["count"] for point in points) == 1
+
+    audit = client.get("stats/audit", headers=admin)
+    assert audit.status_code == 200, audit.text
+    assert audit.json()["discrepancies"] == []
+    assert audit.json()["activity"][0]["action"] == "PROMOTE"
